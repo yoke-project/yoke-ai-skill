@@ -74,11 +74,14 @@ capabilities:
 | `streams` | list | — | the streams it may publish |
 | `commands` | list | — | the command types it accepts |
 | `queries` | list | — | the query types it answers |
-| `occurrences` | list | — | the classes of occurrence it may report, each with a severity, a line for a person and a detail; the line reaches every client as the event's `line`, so the detail never repeats it |
+| `occurrences` | list | — | the classes of occurrence it may report |
 | `capabilities` | list | — | what an operator may grant, each governing one object |
 | `uses` | mapping | — | for each `unit` need, the questions it asks and the streams it follows of the unit bound ([Using another unit](https://docs.yoke-project.dev/0.18.0/reference/plugin-surface/using-another-unit/)) |
 | `rewrites` | list | — | the `secret` needs whose value the unit replaces itself ([Secrets](https://docs.yoke-project.dev/0.18.0/reference/secrets/how-a-unit-gets-one/#rewritten-by-its-unit)) |
 <!-- essentials end -->
+
+Each class of occurrence carries a severity, a line for a person and a detail. The line reaches every client
+as the event's `line`, so the detail never repeats it: the detail holds what a client reads to act.
 
 An unknown key is refused at any level, never ignored. Every declared stream, command, query and
 occurrence needs a capability governing it, and the name of a capability is the author's: what matters is
