@@ -115,6 +115,15 @@ func main() {
 | `reclaim` | the channel | recomputes arbitration in this channel's favour, where it may ([arbitration](https://docs.yoke-project.dev/0.18.0/reference/interface-surface/arbitration/)) | the channel's state after the recomputation |
 <!-- essentials end -->
 
+**A family's members are streams to a client**: `camera.video.5-1-1-0` is started, subscribed to and
+stopped as any stream is. Which members exist is observed, not declared: a unit's record in the picture
+lists the members currently offered, each its stream, its family and its label, and
+`unit.stream.offered` and `unit.stream.withdrawn` announce each change. A client reads them from there and
+never builds a member's name it was not shown; one not offered is refused `scope.undeclared`. A withdrawn
+member ends its deliveries, where a stopped stream keeps them. **Subscribe first, then start**: a stream
+declaring `stops_unwatched` is stopped by the Core after 10 s flowing with nobody receiving it
+(https://docs.yoke-project.dev/0.18.0/reference/interface-surface/streams-to-clients/#a-familys-members-are-streams).
+
 ## The channel it attaches to
 
 The channel is declared in the project, with its transport and its cardinality: `local` for a client on

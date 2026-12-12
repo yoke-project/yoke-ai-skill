@@ -197,6 +197,23 @@ has activated it, and stops when the Core stops it
 whose payload may exceed 1 MiB declares its largest, `max_frame`, in bytes, in the Manifest: at most
 64 MiB, and a larger frame is refused.
 
+**Streams known only once the Plugin runs are a family** — one for each camera the host has, each device
+plugged in. The Manifest declares the family once: `family: true`, how many members may be offered at
+once (`instances`, 8 by default, at most 64), and what every member shares — its tolerances, its
+`max_frame`, a `label` naming its media type, and the one capability that governs them all. The Plugin
+then offers a member, `<family>.<key>`, when it finds the thing and withdraws it when the thing goes; the
+key is `[a-z0-9-]`, 1 to 16 bytes. **An offer opens nothing**: it adds a name a client may start, and the
+member is then activated, emitted on and stopped as any stream, by the name the offer returns. Go
+`u.Offer(family, key, plugin.Offer{})` and `u.Withdraw(family, key)`, Rust
+`unit.offer(family, key, Offer::default()).await`, Python `await unit.offer(family, key)`, C `yoke_offer`
+and `yoke_withdraw`, C++ `unit.offer(family, key)`; each library lists what it offered, and refuses an
+offer with the Core's code before sending it — a bad key, a key offered twice, a family full. A
+member's offer may narrow its `max_frame` and give its own `label`. Nothing is kept across a restart: the
+Plugin offers again. **A stream whose frames are worth nothing unread declares `stops_unwatched: true`**,
+and the Core stops it, with the reason `unwatched`, after 10 s flowing with nobody receiving it; the
+Plugin sees an ordinary stop (https://docs.yoke-project.dev/0.18.0/reference/plugin-surface/streams-and-transports/#a-familys-members,
+https://docs.yoke-project.dev/0.18.0/reference/interface-surface/streams-to-clients/#a-stream-that-stops-when-nobody-watches).
+
 ## Using another unit
 
 A Plugin may ask another unit's questions and follow its streams **without knowing which unit it is**: it
